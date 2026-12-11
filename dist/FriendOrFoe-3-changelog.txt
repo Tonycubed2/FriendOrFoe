@@ -1,0 +1,4 @@
+New MCM option: Auto ON in any combat - enemy highlighting turns on when a fight starts and off when it ends.
+New MCM option: Auto ON in combat, dungeons only - the same, but only for fights inside dungeons (caves, crypts, forts, lairs, mines).
+Highlighting you switched on yourself is never turned off by the auto option; switching it off by hand during a fight keeps it off until that fight is over.
+Works on existing saves.
