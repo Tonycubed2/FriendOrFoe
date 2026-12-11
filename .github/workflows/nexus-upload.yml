@@ -7,8 +7,8 @@ name: Upload to Nexus Mods
 #
 # Needs, in the "nexus" environment (Settings -> Environments -> nexus):
 #   secret   NEXUSMODS_API_KEY  - personal API key from nexusmods.com/settings/api-keys
-#   variable NEXUSMODS_FILE_ID  - main file's file group ID on Nexus
-#   variable NEXUSMODS_MOD_ID   - optional; default 7318624396839 (Unique Mod ID: game 1704, mod 124455)
+#   variable NEXUSMODS_FILE_ID  - optional; default 6005668 (main file "Friend or Foe")
+#   variable NEXUSMODS_MOD_ID   - optional; default 7318624396839 (Unique Mod ID)
 # Until those exist the run stops early with a notice.
 
 on:
@@ -48,7 +48,7 @@ jobs:
           IN_VERSION: ${{ inputs.version }}
           IN_CHANGELOG: ${{ inputs.changelog }}
           HAS_KEY: ${{ secrets.NEXUSMODS_API_KEY != '' }}
-          FILE_ID: ${{ vars.NEXUSMODS_FILE_ID }}
+          FILE_ID: ${{ vars.NEXUSMODS_FILE_ID || '6005668' }}
           MOD_ID: ${{ vars.NEXUSMODS_MOD_ID || '7318624396839' }}
         run: |
           if [ -n "$IN_VERSION" ]; then
@@ -60,7 +60,7 @@ jobs:
           fi
           skip=false
           if [ "$HAS_KEY" != "true" ] || [ -z "$FILE_ID" ] || [ -z "$MOD_ID" ]; then
-            echo "::notice::Nexus settings not set yet (NEXUSMODS_API_KEY, NEXUSMODS_FILE_ID in the nexus environment) - not uploading"
+            echo "::notice::Nexus settings not set yet (NEXUSMODS_API_KEY in the nexus environment or repo secrets) - not uploading"
             skip=true
           elif [ -z "$IN_VERSION" ] && gh release view "v$version" > /dev/null 2>&1; then
             echo "v$version is already released - nothing to do"; skip=true
@@ -102,7 +102,7 @@ jobs:
         uses: Nexus-Mods/upload-action@main
         with:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
-          file_id: ${{ vars.NEXUSMODS_FILE_ID }}
+          file_id: ${{ vars.NEXUSMODS_FILE_ID || '6005668' }}
           filename: FriendOrFoe.zip
           display_name: Friend or Foe
           version: ${{ steps.in.outputs.version }}
