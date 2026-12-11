@@ -5,6 +5,7 @@ Skyrim Special Edition / AE mod that highlights enemies in red so you can tell f
 Nexus: https://www.nexusmods.com/skyrimspecialedition/mods/124455
 
 ## Features
+- Highlights hostile enemies in combat: people, creatures, undead, animals, dwarven machines, dragons, daedra.
 - Hotkey toggle (default Ctrl+F, set in the MCM) and a toggle spell.
 - MCM option **Auto ON in any combat**: highlighting turns on when a fight starts and off when it ends.
 - MCM option **Auto ON in combat, dungeons only**: the same, but only inside dungeons (caves, crypts, forts, lairs, mines, camps). Interiors with no location (many mod-added dungeons) count as dungeons.

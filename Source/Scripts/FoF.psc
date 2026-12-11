@@ -26,6 +26,19 @@ Event OnEffectFinish(Actor akTarget, Actor akCaster)
 	endif
 EndEvent
 
+; Safety net: never leave the red shader on a corpse
+Event OnDying(Actor akKiller)
+	Actor a = GetTargetActor()
+	if a != None
+		if FOFmofxshader != None
+			FOFmofxshader.Stop(a)
+		endif
+		if EndShader != None
+			EndShader.Stop(a)
+		endif
+	endif
+EndEvent
+
 ; If you have a section elsewhere that plays EndShader for 1s,
 ; keep it—but make it safe:
 Function PlayEndShaderPulse(Actor a)

@@ -1,6 +1,6 @@
 Scriptname FriendorFoeMCM extends SKI_ConfigBase
 
-; Friend or Foe - MCM (version 3)
+; Friend or Foe - MCM (version 4)
 ; FoeToggle: 0 = highlight ON, 5 = highlight OFF
 
 GlobalVariable Property FoeToggle Auto
@@ -55,7 +55,10 @@ EndEvent
 
 ; ---------------- hotkey toggle ----------------
 Event OnKeyDown(Int KeyCode)
-	if KeyCode == CastSpellKeycode && (KeyPressed == 0 || Input.IsKeyPressed(KeyPressed))
+	if KeyCode != CastSpellKeycode || UI.IsTextInputEnabled()
+		return
+	endif
+	if KeyPressed == 0 || ModifierHeld()
 		if FoeToggle.GetValueInt() == 0
 			FoeToggle.SetValueInt(5)
 			Debug.Notification("Friend or Foe: OFF")
@@ -70,6 +73,19 @@ Event OnKeyDown(Int KeyCode)
 		endif
 	endif
 EndEvent
+
+
+; left or right Ctrl / Alt / Shift
+bool Function ModifierHeld()
+	if KeyPressed == 29
+		return Input.IsKeyPressed(29) || Input.IsKeyPressed(157)
+	elseif KeyPressed == 56
+		return Input.IsKeyPressed(56) || Input.IsKeyPressed(184)
+	elseif KeyPressed == 42
+		return Input.IsKeyPressed(42) || Input.IsKeyPressed(54)
+	endif
+	return Input.IsKeyPressed(KeyPressed)
+EndFunction
 
 
 ; ---------------- auto on / off ----------------

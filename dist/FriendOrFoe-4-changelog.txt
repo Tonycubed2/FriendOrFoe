@@ -1,0 +1,4 @@
+Fixed: creatures were never highlighted. The spell only went to ActorTypeNPC, so draugr, falmer, skeletons, animals, spiders, trolls, giants, dwarven machines, dragons and daedra got no red outline. It now goes to all of them.
+Fixed: the red shader is stopped when an enemy dies, so it can't stay on a corpse.
+Fixed: the hotkey no longer toggles while you type in a text box (console, chat, search fields).
+The hotkey now works with the right Ctrl / Alt / Shift as well as the left ones.
