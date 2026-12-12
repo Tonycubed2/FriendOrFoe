@@ -1,0 +1,2 @@
+New MCM option: Auto ON in combat, surface only - enemy highlighting turns on when a fight starts outside a dungeon (open world, cities, towns, houses) and off when it ends.
+The three Auto ON options (any combat, dungeons only, surface only) are exclusive: ticking one unticks the others.

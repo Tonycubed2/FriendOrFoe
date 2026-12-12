@@ -1,6 +1,6 @@
 Scriptname FriendorFoeMCM extends SKI_ConfigBase
 
-; Friend or Foe - MCM (version 4)
+; Friend or Foe - MCM (version 5)
 ; FoeToggle: 0 = highlight ON, 5 = highlight OFF
 
 GlobalVariable Property FoeToggle Auto
@@ -19,8 +19,10 @@ int inputGOkey
 ; ---------------- auto on (new in 3) ----------------
 bool AutoCombat = False          ; auto ON in any combat
 bool AutoDungeon = False         ; auto ON in combat, dungeons only
+bool AutoSurface = False         ; auto ON in combat, outside dungeons only
 int oid_AutoCombat
 int oid_AutoDungeon
+int oid_AutoSurface
 
 bool AutoTurnedOn = False        ; we turned it on, so we turn it off when the fight ends
 bool SkipThisFight = False       ; player switched it off by hand during this fight
@@ -40,13 +42,13 @@ Event OnConfigInit()
 EndEvent
 
 int Function GetVersion()
-	return 3
+	return 5
 EndFunction
 
 Event OnVersionUpdate(int a_version)
-	if a_version >= 3 && CurrentVersion < 3
+	if a_version >= 5 && CurrentVersion < 5
 		RegisterForKey(CastSpellKeycode)
-		if AutoCombat || AutoDungeon
+		if AutoCombat || AutoDungeon || AutoSurface
 			RegisterForSingleUpdate(CheckInterval)
 		endif
 	endif
@@ -95,8 +97,8 @@ Function StartAutoCheck()
 EndFunction
 
 Event OnUpdate()
-	if !AutoCombat && !AutoDungeon
-		; both options off: give back control, stop checking
+	if !AutoCombat && !AutoDungeon && !AutoSurface
+		; all auto options off: give back control, stop checking
 		if AutoTurnedOn && FoeToggle.GetValueInt() == 0
 			FoeToggle.SetValueInt(5)
 			Debug.Notification("Friend or Foe: OFF")
@@ -119,7 +121,12 @@ Event OnUpdate()
 		endif
 
 		if !SkipThisFight && !AutoTurnedOn && FoeToggle.GetValueInt() != 0
-			if AutoCombat || IsPlayerInDungeon(player)
+			bool wantOn = AutoCombat
+			if AutoDungeon || AutoSurface
+				bool inDungeon = IsPlayerInDungeon(player)
+				wantOn = (AutoDungeon && inDungeon) || (AutoSurface && !inDungeon)
+			endif
+			if wantOn
 				FoeToggle.SetValueInt(0)
 				AutoTurnedOn = True
 				Debug.Notification("Friend or Foe: ON (combat)")
@@ -207,6 +214,7 @@ Event OnPageReset(string page)
 		AddHeaderOption("Auto On")
 		oid_AutoCombat = AddToggleOption("Auto ON in any combat", AutoCombat)
 		oid_AutoDungeon = AddToggleOption("Auto ON in combat, dungeons only", AutoDungeon)
+		oid_AutoSurface = AddToggleOption("Auto ON in combat, surface only", AutoSurface)
 	endif
 EndEvent
 
@@ -215,6 +223,8 @@ Event OnOptionHighlight(int a_option)
 		SetInfoText("Turns enemy highlighting ON when any fight starts, and OFF when the fight ends.")
 	elseif a_option == oid_AutoDungeon
 		SetInfoText("Same as above, but only for fights inside dungeons (caves, crypts, forts, lairs, mines).")
+	elseif a_option == oid_AutoSurface
+		SetInfoText("Same as above, but only for fights outside dungeons (open world, cities, towns, houses).")
 	elseif a_option == inputGOkey
 		SetInfoText("Key to toggle enemy highlighting on and off.")
 	endif
@@ -271,12 +281,21 @@ Event OnOptionSelect(int a_option)
 		AutoCombat = !AutoCombat
 		if AutoCombat
 			AutoDungeon = False
+			AutoSurface = False
 			StartAutoCheck()
 		endif
 	elseif a_option == oid_AutoDungeon
 		AutoDungeon = !AutoDungeon
 		if AutoDungeon
 			AutoCombat = False
+			AutoSurface = False
+			StartAutoCheck()
+		endif
+	elseif a_option == oid_AutoSurface
+		AutoSurface = !AutoSurface
+		if AutoSurface
+			AutoCombat = False
+			AutoDungeon = False
 			StartAutoCheck()
 		endif
 	endif

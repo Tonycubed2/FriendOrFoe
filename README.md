@@ -9,6 +9,7 @@ Nexus: https://www.nexusmods.com/skyrimspecialedition/mods/124455
 - Hotkey toggle (default Ctrl+F, set in the MCM) and a toggle spell.
 - MCM option **Auto ON in any combat**: highlighting turns on when a fight starts and off when it ends.
 - MCM option **Auto ON in combat, dungeons only**: the same, but only inside dungeons (caves, crypts, forts, lairs, mines, camps). Interiors with no location (many mod-added dungeons) count as dungeons.
+- MCM option **Auto ON in combat, surface only**: the same, but only outside dungeons (open world, cities, towns, houses).
 
 ## Requirements
 - SKSE
